@@ -258,7 +258,7 @@
             filter: grayscale(100%);
         }
 
-        /* OPTION 2: CENTER LOGO HEADER (BIGGER FONT) */
+        /* CENTER LOGO HEADER (BIGGER FONT) */
         .lh-header {
             text-align: center;
             padding-bottom: 8px;
@@ -462,7 +462,7 @@
                 </div>
 
                 <div class="border-inner">
-                    <!-- Option 2: Center Logo Header -->
+                    <!-- Center Logo Header -->
                     <div class="lh-header">
                         <div class="lh-logo">
                             <img src="logo.png" alt="Advocate Mohammad Mohib Alam Logo">
@@ -597,38 +597,23 @@
                 document.getElementById('notice-body').value = '';
             }
         }
+
+        // Opens Native Android Print Preview inside APK, or browser print dialog
         function printOrSavePDF() {
             saveToHistory(false);
-            const btn = document.getElementById('print-btn');
             const textarea = document.getElementById('notice-body');
             const oldPlaceholder = textarea.placeholder;
             textarea.placeholder = '';
-            btn.textContent = 'Opening...';
 
-            // Try native print dialog first
-            try {
-                window.print();
-            } catch (e) {}
-
-            // Fallback to direct PDF download if available
-            if (typeof html2pdf !== 'undefined') {
-                const refVal = document.getElementById('ref-no').value.trim() || 'Letterhead';
-                const element = document.getElementById('letterhead-page');
-                const opt = {
-                    margin: 0,
-                    filename: refVal.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf',
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                };
-                html2pdf().set(opt).from(element).save().finally(function () {
-                    textarea.placeholder = oldPlaceholder;
-                    btn.textContent = '🖨️ Print / PDF';
-                });
+            if (window.AndroidPrint && typeof window.AndroidPrint.print === 'function') {
+                window.AndroidPrint.print();
             } else {
-                textarea.placeholder = oldPlaceholder;
-                btn.textContent = '🖨️ Print / PDF';
+                window.print();
             }
+
+            setTimeout(function () {
+                textarea.placeholder = oldPlaceholder;
+            }, 1000);
         }
 
         updateHistoryCount();
