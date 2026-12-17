@@ -24,7 +24,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Initialize Capacitor with Live Auto-Update URL
+      - name: Initialize Capacitor with Live URL & Native Print
         run: |
           mkdir -p www assets
           cp index.html www/
@@ -47,6 +47,41 @@ jobs:
             fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
           '
           npx cap add android
+
+          # Add Native Android PrintManager bridge inside MainActivity.java
+          cat << 'EOF' > android/app/src/main/java/com/mohib/letterhead/MainActivity.java
+          package com.mohib.letterhead;
+
+          import android.content.Context;
+          import android.os.Bundle;
+          import android.print.PrintAttributes;
+          import android.print.PrintDocumentAdapter;
+          import android.print.PrintManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView webView = getBridge().getWebView();
+                  webView.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void print() {
+                          runOnUiThread(() -> {
+                              PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                              PrintDocumentAdapter printAdapter = webView.createPrintDocumentAdapter("Letterhead_Notice");
+                              PrintAttributes.Builder builder = new PrintAttributes.Builder();
+                              builder.setMediaSize(PrintAttributes.MediaSize.ISO_A4);
+                              printManager.print("Letterhead_Notice", printAdapter, builder.build());
+                          });
+                      }
+                  }, "AndroidPrint");
+              }
+          }
+          EOF
+
           if [ -f assets/icon.png ]; then
             npx capacitor-assets generate --android --iconBackgroundColor "#000000"
           fi
