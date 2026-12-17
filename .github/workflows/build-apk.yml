@@ -24,7 +24,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Initialize Capacitor Android Project & Generate Icon
+      - name: Initialize Capacitor with Live Auto-Update URL
         run: |
           mkdir -p www assets
           cp index.html www/
@@ -37,9 +37,18 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npm install -D @capacitor/assets
           npx cap init "My Letterhead" "com.mohib.letterhead" --web-dir=www
+          node -e '
+            const fs = require("fs");
+            const cfg = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+            cfg.server = {
+              url: "https://advmohammadmohibalam.github.io/letterhead-app/",
+              cleartext: false
+            };
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
+          '
           npx cap add android
           if [ -f assets/icon.png ]; then
-            npx capacitor-assets generate --android --iconBackgroundColor '#000000'
+            npx capacitor-assets generate --android --iconBackgroundColor "#000000"
           fi
           npx cap copy android
 
