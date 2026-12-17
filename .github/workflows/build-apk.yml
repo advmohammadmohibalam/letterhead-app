@@ -24,16 +24,23 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Initialize Capacitor Android Project
+      - name: Initialize Capacitor Android Project & Generate Icon
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/
-          if [ -f logo.png ]; then cp logo.png www/; fi
+          if [ -f logo.png ]; then
+            cp logo.png www/
+            cp logo.png assets/icon.png
+          fi
           if [ -f manifest.json ]; then cp manifest.json www/; fi
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install -D @capacitor/assets
           npx cap init "My Letterhead" "com.mohib.letterhead" --web-dir=www
           npx cap add android
+          if [ -f assets/icon.png ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#000000'
+          fi
           npx cap copy android
 
       - name: Build Debug APK
